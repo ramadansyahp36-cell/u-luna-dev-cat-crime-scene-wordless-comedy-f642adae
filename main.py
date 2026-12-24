@@ -255,6 +255,8 @@ def main() -> int:
         os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.png")
     data = draw().png()
     assert data[:8] == b"\x89PNG\r\n\x1a\n", "not a PNG"
+    assert len(data) > 8, "PNG must not be empty"
+    assert data[-8:-4] == b"IEND" or b"IEND" in data[-12:], "PNG must end with IEND"
     assert len(data) <= MAX_BYTES, f"PNG is {len(data)} bytes, over the 1 MiB gate"
     width, height = struct.unpack(">II", data[16:24])
     assert (width, height) == (1024, 1024), f"PNG is {width}x{height}"
